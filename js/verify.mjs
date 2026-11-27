@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { dateParts, formatKickoff, getNextMatch, safeUrl, escapeHtml, matchOutcome, resultClass } from './utils.js';
+import { dateParts, formatKickoff, getNextMatch, displayedMatchStatus, safeUrl, escapeHtml, matchOutcome, resultClass } from './utils.js';
 
 const data = JSON.parse(await readFile(new URL('../data/site.json', import.meta.url), 'utf8'));
 assert.equal(data.players.length, 30);
 assert.equal(data.matches.filter(match => match.competition === 'PL').length, 38);
+const scheduledKickoff = { status: 'scheduled', kickoff: '2026-11-21T15:00:00Z' };
+assert.equal(displayedMatchStatus(scheduledKickoff, Date.parse('2026-11-21T14:59:59Z')), 'scheduled');
+assert.equal(displayedMatchStatus(scheduledKickoff, Date.parse('2026-11-21T15:00:00Z')), 'unknown');
+assert.equal(displayedMatchStatus({ ...scheduledKickoff, status: 'finished' }, Date.parse('2026-11-21T16:00:00Z')), 'finished');
 for (const collection of [data.players, data.matches, data.articles]) {
   assert.equal(new Set(collection.map(item => item.id)).size, collection.length);
   assert.ok(collection.every(item => item.source.startsWith('https://') && item.checkedAt));
@@ -108,7 +112,7 @@ try {
   await cdp('Page.enable');
   await cdp('Runtime.enable');
   const urls = ['index.html', 'squad.html', 'matches.html', 'news.html', 'club.html', 'korean-guide.html', 'player.html?id=cole-palmer', `article.html?id=${data.articles[0].id}`, 'article.html?id=sunderland-review', 'player.html?id=missing', 'article.html?id=missing', 'match.html?id=pl-10', 'match.html?id=pl-09', 'match.html?id=pl-11', 'match.html?id=pl-01', 'match.html?id=carabao-liverpool', 'match.html?id=missing', 'season-report.html'];
-  for (const width of [1440, 701, 700, 699, 390, 320]) {
+  for (const width of [1440, 1024, 701, 700, 699, 390, 320]) {
     await cdp('Emulation.setDeviceMetricsOverride', { width, height: width < 701 ? 844 : 1000, deviceScaleFactor: 1, mobile: false });
     for (const url of urls) {
       await navigate(url);
@@ -122,7 +126,7 @@ try {
       if (['squad.html', 'matches.html', 'news.html', 'club.html', 'korean-guide.html'].includes(url)) {
         assert.ok(await evaluate('!!document.querySelector(".page-intro.photo-hero img")'), url);
       }
-      if ((width === 1440 || width === 390) && ['matches.html', 'player.html?id=cole-palmer', 'article.html?id=sunderland-review', 'squad.html'].includes(url)) await screenshot(`${url.split('.')[0]}-${width}`);
+      if ((width === 1440 || width === 390) && ['matches.html', 'player.html?id=cole-palmer', 'article.html?id=sunderland-review', 'squad.html', 'news.html'].includes(url)) await screenshot(`${url.split('.')[0]}-${width}`);
       if ((width === 1440 || width === 390) && url === 'matches.html') {
         await evaluate(`document.querySelector('#matches-form').scrollIntoView({behavior:'instant'})`);
         await screenshot(`matches-list-${width}`);
@@ -139,11 +143,35 @@ try {
     await navigate('index.html');
     console.log(`PASS: ${width}px · ${urls.length} routes · no overflow or broken images`);
     if (width === 1440 || width === 390) {
-      console.log(`Home geometry ${width}:`, await evaluate(`JSON.stringify(Object.fromEntries(['.next-match','.result-card','.season-card','.quick-players','.headline-bar'].map(selector=>[selector,Math.round(document.querySelector(selector).getBoundingClientRect().bottom)])))`));
+      assert.ok(await evaluate(`document.querySelector('.cover-scene img')?.naturalWidth > 0`));
+      assert.equal(await evaluate(`document.querySelectorAll('.paper-book').length`), 2);
+      assert.equal(await evaluate(`document.querySelectorAll('.archive-folio figure').length`), data.media.archive.length);
+      assert.ok(await evaluate(`document.querySelector('#snapshot a[href="season-report.html"]') !== null`));
+      assert.ok(await evaluate(`document.querySelector('#snapshot a[href="season-report.html#standings"]') !== null`));
+      assert.ok(await evaluate(`[...document.querySelectorAll('.edition-nav a')].every(anchor => document.getElementById(anchor.hash.slice(1)))`));
+      const next = getNextMatch(data.matches, new Date().toISOString());
+      const strip = await evaluate(`({
+        href: document.querySelector('.cover-match a')?.getAttribute('href'),
+        kickoff: document.querySelector('.cover-match time')?.textContent,
+        venue: document.querySelector('.cover-match .venue-badge')?.className,
+        stadium: document.querySelector('.cover-match-venue')?.textContent
+      })`);
+      if (next) {
+        assert.equal(strip.href, `match.html?id=${encodeURIComponent(next.id)}`);
+        assert.equal(strip.kickoff, `${formatKickoff(next.kickoff)} KST`);
+        assert.ok(strip.venue.includes(`venue-${next.venue}`));
+        if (next.stadium) assert.ok(strip.stadium.includes(next.stadium));
+      } else {
+        assert.equal(strip.href, '#matchday');
+        assert.equal(strip.kickoff, undefined);
+      }
       await screenshot(`home-${width}`);
     }
   }
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  await navigate('index.html');
+  await evaluate(`document.querySelector('#snapshot a[href="season-report.html#standings"]').click()`);
+  await waitFor(`location.hash === '#standings' && document.querySelector('#standings') && document.querySelector('#standings').getBoundingClientRect().top < innerHeight / 2`);
   await navigate('squad.html');
   assert.equal(await evaluate('document.querySelectorAll("#squad-results .player-card").length'), 30);
   await evaluate(`document.querySelector('[name=query]').value='palmer';document.querySelector('[name=query]').dispatchEvent(new Event('input',{bubbles:true}))`);
@@ -178,7 +206,6 @@ try {
     if (match.status !== 'finished') continue;
     assert.equal(row.chelsea, String(match.venue === 'home' ? match.homeScore : match.awayScore));
     assert.notEqual(row.chelseaColor, row.opponentColor);
-    assert.equal(row.chelseaColor, 'rgb(3, 70, 148)');
     assert.ok(row.outcomeClass.includes(resultClass(match)));
   }
   assert.notEqual(rows.find(row=>row.venue==='home').badgeColor, rows.find(row=>row.venue==='away').badgeColor);
@@ -191,6 +218,10 @@ try {
   assert.equal(await evaluate('document.querySelectorAll("#match-results .fixture-row").length'), data.matches.filter(match => match.status === 'finished').length);
   await evaluate(`document.querySelector('[name=venue]').value='away';document.querySelector('[name=venue]').dispatchEvent(new Event('change',{bubbles:true}))`);
   assert.equal(await evaluate('document.querySelectorAll("#match-results .fixture-row").length'), data.matches.filter(match => match.status === 'finished' && match.venue === 'away').length);
+  await evaluate(`document.querySelector('#matches-form').reset()`);
+  await waitFor(`document.querySelectorAll('#match-results .fixture-row').length===${data.matches.length}`);
+  await evaluate(`document.querySelector('[name=status]').value='unknown';document.querySelector('[name=status]').dispatchEvent(new Event('change',{bubbles:true}))`);
+  assert.equal(await evaluate('document.querySelectorAll("#match-results .fixture-row").length'), data.matches.filter(match => displayedMatchStatus(match) === 'unknown').length);
   await evaluate(`document.querySelector('#matches-form').reset()`);
   await waitFor(`document.querySelectorAll('#match-results .fixture-row').length===${data.matches.length}`);
   await evaluate(`document.querySelector('[name=month]').value='unknown-date';document.querySelector('[name=month]').dispatchEvent(new Event('change',{bubbles:true}))`);
@@ -308,7 +339,7 @@ try {
     document.querySelector('#main').innerHTML=module.renderSeasonReport(site,report,stats,injuries,helpers);
   })()`);
   assert.equal(await evaluate('document.querySelectorAll(".standings-table tbody tr").length'),20);
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".chelsea-standing")).backgroundColor'),'rgb(3, 70, 148)');
+  assert.ok(await evaluate(`getComputedStyle(document.querySelector('.chelsea-standing')).backgroundColor !== getComputedStyle(document.querySelector('.standings-table tbody tr:not(.chelsea-standing)')).backgroundColor`));
   assert.equal(await evaluate('document.querySelectorAll("[data-leader=goals] .season-leader-card").length'),2);
   assert.ok(await evaluate('document.querySelector(".season-injuries").textContent.includes("TEST FIXTURE ONLY")'));
   assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'),false);

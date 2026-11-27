@@ -32,6 +32,12 @@ export function getNextMatch(matches, asOf) {
     .sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0] || null;
 }
 
+export function displayedMatchStatus(match, now = Date.now()) {
+  return match.status === 'scheduled' && match.kickoff && Date.parse(match.kickoff) <= now
+    ? 'unknown'
+    : match.status;
+}
+
 export function matchOutcome(match) {
   if (match.status !== 'finished' || match.homeScore == null || match.awayScore == null) return '';
   if (match.penalties) {

@@ -66,7 +66,11 @@ const rendered = renderMatch(original, data, helpers);
 assert.ok(rendered.includes('선수 평점 정보 미확인') && !rendered.includes('NaN'));
 assert.equal((rendered.match(/class="pitch-player/g)||[]).length, 11);
 assert.ok(rendered.includes('엔트리 미확인') === false);
-const upcoming = renderMatch(data.matches.find(match=>match.id==='pl-11'), data, helpers);
+const unplayed = data.matches.find(match=>match.id==='pl-11');
+const kickoff = Date.parse(unplayed.kickoff);
+const upcoming = renderMatch(unplayed, data, helpers, kickoff - 1);
+const awaitingResult = renderMatch(unplayed, data, helpers, kickoff);
+assert.ok(awaitingResult.includes('결과 확인 중') && !awaitingResult.includes('선발 발표 전'));
 assert.ok(upcoming.includes('선발 발표 전') && upcoming.includes('엔트리 미확인'));
 assert.ok(!upcoming.includes('id="player-ratings"'));
 

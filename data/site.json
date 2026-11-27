@@ -3362,6 +3362,42 @@
     }
   ],
   "media": {
+    "cover": {
+      "image": "data/images/chelsea-editorial-cover.webp",
+      "alt": "야간 스탬퍼드 브리지의 첼시 관중과 깃발 앞에서 양팔을 펼친 에덴 아자르의 뒷모습",
+      "credit": "AI 재구성 이미지"
+    },
+    "seasonPhoto": {
+      "image": "data/images/chelsea-season-huddle.webp",
+      "alt": "첼시 깃발 앞에서 어깨를 맞댄 선수들을 표현한 일러스트",
+      "credit": "AI 재구성 이미지"
+    },
+    "archive": [
+      {
+        "image": "data/images/bridge-1909.webp",
+        "alt": "1909년 열기구에서 내려다본 스탬퍼드 브리지",
+        "caption": "스탬퍼드 브리지, 1909",
+        "source": "https://commons.wikimedia.org/wiki/File:Bird_Eye_Pictures_of_Chelsea%27s_Stamford_Bridge_stadium_1909.jpg"
+      },
+      {
+        "image": "data/images/chelsea-2012-final.webp",
+        "alt": "2012년 챔피언스리그 우승 트로피를 들어 올린 첼시 선수단",
+        "caption": "뮌헨 · 2012 챔피언스리그 우승",
+        "credit": "rayand · 흑백 및 크롭",
+        "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Champions_League_Winners_2012.jpg",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "licenseName": "CC BY 2.0"
+      },
+      {
+        "image": "data/images/chelsea-2019-final.webp",
+        "alt": "2019년 유로파리그 우승 트로피를 들어 올린 첼시 선수단",
+        "caption": "바쿠 · 2019 유로파리그 우승",
+        "credit": "President.az · 크롭",
+        "source": "https://commons.wikimedia.org/wiki/File:Chelsea_won_UEFA_Europa_League_final_at_Olympic_Stadium_and_President_Ilham_Aliyev_watched_the_final_match_23.JPG",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseName": "CC BY 4.0"
+      }
+    ],
     "hero": {
       "image": "data/images/stamford-bridge.webp",
       "alt": "첼시 홈구장 스탬퍼드 브리지의 웨스트 스탠드와 피치",
@@ -3369,12 +3405,20 @@
     },
     "pages": {
       "squad": {
-        "image": "data/images/bridge-tour.webp",
-        "alt": "스탬퍼드 브리지 라커룸에 걸린 첼시 선수들의 유니폼",
-        "source": "https://www.chelseafc.com/en/stamford-bridge/stadium-tours-and-museum"
+        "image": "data/images/chapter-squad.webp",
+        "alt": "2013년 스탬퍼드 브리지 라커룸에 걸린 첼시 유니폼",
+        "source": "https://commons.wikimedia.org/wiki/File:Chelsea_Football_Club_Team_Lockers_(28654596987).jpg",
+        "credit": "Nate Loper",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "licenseName": "CC BY 2.0"
       },
       "news": {
-        "articleId": "november-internationals"
+        "image": "data/images/chapter-news.webp",
+        "alt": "2019년 유로파리그 결승 직후 경기장에서 우승 메달을 들어 보이는 에덴 아자르",
+        "source": "https://commons.wikimedia.org/wiki/File:Chelsea_vs._Arsenal,_29_May_2019_30.jpg",
+        "credit": "Amir Hosseini / Fars Media Corporation",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseName": "CC BY 4.0"
       },
       "guide": {
         "alt": "스타디움 투어에서 만나는 첼시의 홈 라커룸",
@@ -3382,8 +3426,20 @@
         "image": "data/images/bridge-tour.webp"
       },
       "matches": {
-        "image": "data/images/stamford-bridge.webp",
-        "alt": "첼시 홈구장 스탬퍼드 브리지의 웨스트 스탠드와 피치"
+        "image": "data/images/chapter-matchday.webp",
+        "alt": "챔피언스리그 경기 중 스탬퍼드 브리지 웨스트 스탠드에서 바라본 피치와 관중석",
+        "source": "https://commons.wikimedia.org/wiki/File:West_Stand_Champions.jpg",
+        "credit": "Brian Minkoff / London Pixels",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "licenseName": "CC BY 3.0"
+      },
+      "season-report": {
+        "image": "data/images/chapter-season.webp",
+        "alt": "스탬퍼드 브리지 관중석에 펼쳐진 첼시의 Pride of London 대형 깃발",
+        "source": "https://commons.wikimedia.org/wiki/File:Chelsea_F.C._Pride_of_London_Flag_(5986806627).jpg",
+        "credit": "Erik Drost",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "licenseName": "CC BY 2.0"
       },
       "club": {
         "image": "data/images/stamford-bridge.webp",

@@ -24,7 +24,7 @@ assert.equal(findLeaders({complete:true,players:[{appearances:1,rating:9,ratingS
 assert.throws(()=>assertReportBundle(report,{...stats,snapshotId:'mismatch'},injuries));
 const helpers={photo:()=>'',heading:(_en,title)=>`<h2>${title}</h2>`};
 const initial=renderSeasonReport(site,report,stats,injuries,helpers);
-assert.ok(initial.includes('SEASON REPORT')&&initial.includes('EPL 전체 순위표'));
+assert.ok(initial.includes('CHAPTER 05 / SEASON REVIEW')&&initial.includes('EPL 전체 순위표'));
 if(report.standings.status!=='verified')assert.ok(initial.includes('공식 EPL 전체 순위 데이터 미확인'));
 
 let networkCalls=0;
